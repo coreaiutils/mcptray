@@ -14,7 +14,7 @@ import (
 	"github.com/egoist/mygo"
 	"golang.org/x/sync/singleflight"
 
-	"github.com/alexrios/mcptray/internal/adapters"
+	"github.com/coreaiutils/mcptray/internal/adapters"
 )
 
 // OactlProvider is the narrow consumer interface for oactl operations.

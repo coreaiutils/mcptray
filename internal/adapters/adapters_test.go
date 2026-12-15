@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alexrios/mcptray/internal/execenv"
+	"github.com/coreaiutils/mcptray/internal/execenv"
 )
 
 func writeFakeBin(t *testing.T, dir, name, script string) string {

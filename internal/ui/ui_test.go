@@ -8,8 +8,8 @@ import (
 
 	mui "github.com/egoist/mygo/ui"
 
-	"github.com/alexrios/mcptray/internal/adapters"
-	"github.com/alexrios/mcptray/internal/state"
+	"github.com/coreaiutils/mcptray/internal/adapters"
+	"github.com/coreaiutils/mcptray/internal/state"
 )
 
 func TestTrayIconPNGValid(t *testing.T) {

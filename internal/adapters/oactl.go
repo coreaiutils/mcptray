@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/alexrios/mcptray/internal/execenv"
+	"github.com/coreaiutils/mcptray/internal/execenv"
 )
 
 // ConnectionStatus mirrors the JSON output of `oactl status --json`.

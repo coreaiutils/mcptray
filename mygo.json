@@ -1,6 +1,6 @@
 {
   "name": "mcptray",
-  "identifier": "dev.alexrios.mcptray",
+  "identifier": "dev.coreaiutils.mcptray",
   "out": "build",
   "macos": {
     "infoPlist": {

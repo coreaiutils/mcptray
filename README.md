@@ -1,6 +1,6 @@
 # `mcptray`
 
-Native Linux and macOS system tray / menu bar companion for [`oactl`](https://github.com/alexrios/oactl), [`mcpgw`](https://github.com/alexrios/mcp-gateway), and [`opq`](https://github.com/alexrios/opq), built in pure Go (`CGO_ENABLED=0`) using [`github.com/egoist/mygo`](https://github.com/egoist/mygo) Native UI (no WebView, no Electron, no Node/Bun).
+Native Linux and macOS system tray / menu bar companion for [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway), and [`opq`](https://github.com/alexrios/opq), built in pure Go (`CGO_ENABLED=0`) using [`github.com/egoist/mygo`](https://github.com/egoist/mygo) Native UI (no WebView, no Electron, no Node/Bun).
 
 ## Architecture & Data Flow
 
@@ -24,7 +24,7 @@ System Tray / Menu Bar (mygo Native UI, single-instance)
 ## Prerequisites, Configuration & Usage
 
 - **Go 1.27.5+** to build from source.
-- Installed companion CLIs: [`oactl`](https://github.com/alexrios/oactl), [`mcpgw`](https://github.com/alexrios/mcp-gateway) (`v5.0`), and [`opq`](https://github.com/alexrios/opq) (`>= 1.5.1`).
+- Installed companion CLIs: [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway) (`v5.0`), and [`opq`](https://github.com/alexrios/opq) (`>= 1.5.1`).
 - **Binary resolution (GUI launches):** because macOS `.app` bundles and Linux `.desktop` launchers do not inherit shell `PATH`, `mcptray` resolves `oactl`, `mcpgw`, and `opq` from `~/.config/mcptray/config.yaml` (respects `XDG_CONFIG_HOME`), then `PATH`, then `~/.local/share/mise/shims`, `~/.local/bin`, `~/go/bin`, `/opt/homebrew/bin`, and `/usr/local/bin`.
 
 Optional `~/.config/mcptray/config.yaml`:

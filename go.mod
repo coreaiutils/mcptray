@@ -1,4 +1,4 @@
-module github.com/alexrios/mcptray
+module github.com/coreaiutils/mcptray
 
 go 1.27.5
 

@@ -13,10 +13,10 @@ import (
 	"github.com/egoist/mygo"
 	mui "github.com/egoist/mygo/ui"
 
-	"github.com/alexrios/mcptray/internal/adapters"
-	"github.com/alexrios/mcptray/internal/execenv"
-	"github.com/alexrios/mcptray/internal/state"
-	trayui "github.com/alexrios/mcptray/internal/ui"
+	"github.com/coreaiutils/mcptray/internal/adapters"
+	"github.com/coreaiutils/mcptray/internal/execenv"
+	"github.com/coreaiutils/mcptray/internal/state"
+	trayui "github.com/coreaiutils/mcptray/internal/ui"
 )
 
 type controller struct {

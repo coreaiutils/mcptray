@@ -7,7 +7,7 @@ import (
 	"image/png"
 	"runtime"
 
-	"github.com/alexrios/mcptray/internal/state"
+	"github.com/coreaiutils/mcptray/internal/state"
 )
 
 // TrayIconPNG renders a 32x32 PNG tray icon in pure Go.

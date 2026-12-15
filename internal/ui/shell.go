@@ -5,7 +5,7 @@ import (
 
 	mui "github.com/egoist/mygo/ui"
 
-	"github.com/alexrios/mcptray/internal/state"
+	"github.com/coreaiutils/mcptray/internal/state"
 )
 
 // Actions wires UI button clicks back to the controller without coupling UI to exec/OS calls.

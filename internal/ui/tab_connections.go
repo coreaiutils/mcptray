@@ -7,7 +7,7 @@ import (
 
 	mui "github.com/egoist/mygo/ui"
 
-	"github.com/alexrios/mcptray/internal/state"
+	"github.com/coreaiutils/mcptray/internal/state"
 )
 
 func connNeedsAuth(eff string) bool {

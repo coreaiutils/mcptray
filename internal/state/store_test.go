@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alexrios/mcptray/internal/adapters"
+	"github.com/coreaiutils/mcptray/internal/adapters"
 )
 
 type stubOactl struct {

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/alexrios/mcptray/internal/adapters"
+	"github.com/coreaiutils/mcptray/internal/adapters"
 )
 
 // ExpiringThreshold is the remaining TTL window that triggers an "expiring" alert.

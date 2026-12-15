@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/alexrios/mcptray/internal/execenv"
+	"github.com/coreaiutils/mcptray/internal/execenv"
 )
 
 const daemonDialTimeout = 500 * time.Millisecond

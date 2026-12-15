@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alexrios/mcptray/internal/execenv"
+	"github.com/coreaiutils/mcptray/internal/execenv"
 )
 
 // SecretEntry mirrors a row from `opq list --json` (metadata only, never values).
