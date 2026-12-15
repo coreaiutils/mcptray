@@ -160,7 +160,7 @@ func (c *controller) onSnapshot(snap state.Snapshot) {
 		health := snap.Health(time.Now())
 		if c.tray != nil && health != c.lastIcon {
 			c.lastIcon = health
-			c.tray.SetIcon(trayui.TrayIconPNG(health), runtime.GOOS == "darwin" && health != state.HealthError)
+			c.tray.SetIcon(trayui.TrayIconPNG(health, mygo.Theme.IsDark()), runtime.GOOS == "darwin" && health != state.HealthError)
 		}
 	})
 }
@@ -288,7 +288,7 @@ func (c *controller) buildMenu() *mygo.Menu {
 func (c *controller) ready() {
 	if !c.windowMode {
 		tray, err := mygo.NewTray(mygo.TrayOptions{
-			Icon:           trayui.TrayIconPNG(state.HealthOK),
+			Icon:           trayui.TrayIconPNG(state.HealthOK, false),
 			IconIsTemplate: runtime.GOOS == "darwin",
 			ToolTip:        "mcptray",
 		})
@@ -298,6 +298,13 @@ func (c *controller) ready() {
 		} else {
 			c.tray = tray
 			c.lastIcon = state.HealthOK
+			if runtime.GOOS == "darwin" {
+				mygo.Theme.OnUpdated(func() {
+					if c.lastIcon == state.HealthError {
+						tray.SetIcon(trayui.TrayIconPNG(c.lastIcon, mygo.Theme.IsDark()), false)
+					}
+				})
+			}
 			if runtime.GOOS == "linux" {
 				// AppIndicator does not report primary clicks on Linux: open panel from menu.
 				tray.SetMenu(c.buildMenu())

@@ -15,7 +15,7 @@ import (
 func TestTrayIconPNGValid(t *testing.T) {
 	for _, goos := range []string{"linux", "darwin"} {
 		for _, h := range []state.HealthLevel{state.HealthOK, state.HealthAttention, state.HealthError} {
-			raw := trayIconForOS(goos, h)
+			raw := trayIconForOS(goos, h, false)
 			img, err := png.Decode(bytes.NewReader(raw))
 			if err != nil {
 				t.Fatalf("trayIconForOS(%s, %s) invalid PNG: %v", goos, h, err)
