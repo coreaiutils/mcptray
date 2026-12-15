@@ -1,5 +1,6 @@
 /bin/
 /build/
+/dist/
 /mcptray
 *.exe
 *.test

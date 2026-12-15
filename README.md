@@ -4,9 +4,11 @@ Native Linux and macOS system tray / menu bar companion for [`oactl`](https://gi
 
 ## Screenshots
 
-| Connections (`oactl`) | Gateway (`mcpgw`) | Vault (`opq`) |
-| :---: | :---: | :---: |
-| ![Connections tab](docs/screenshots/connections.png) | ![Gateway tab](docs/screenshots/gateway.png) | ![Vault tab](docs/screenshots/vault.png) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mcptray-ui-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/mcptray-ui-light.png">
+  <img alt="mcptray Native UI showing Connections, Gateway, and Vault tabs" src="docs/assets/mcptray-ui-light.png">
+</picture>
 
 ## Architecture & Data Flow
 
