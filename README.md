@@ -76,3 +76,18 @@ go tool mygo build -platform linux/amd64,darwin/universal -skip-dmg
 - **`oactl status --json` contract note:** `oactl` currently emits `granted_scopes` and omits `tool_count`, so scopes and tool counts remain hidden in the Connections tab until the JSON field names are aligned in code.
 - **Linux tray clicks:** AppIndicator/StatusNotifier on Linux does not deliver primary click coordinates; open the panel via the tray menu (`Open Panel`) or launch with `mcptray --window`.
 - **macOS packaging & runtime:** `mcptray` cross-compiles to `darwin/universal` with `CGO_ENABLED=0` (`build/darwin-universal/mcptray.app`). Native macOS notifications (`UNUserNotificationCenter`) require running from the `.app` bundle (unsigned local bundles may require Gatekeeper approval). Install `opq` natively on macOS (`CGO_ENABLED=1` for Apple Keychain; see [`opq`](https://github.com/coreaiutils/opq)).
+
+## Releases
+
+Push a stable tag such as `v0.1.3` to publish the universal macOS app,
+Linux AMD64 and ARM64 binaries, and `checksums.txt`. The macOS runner
+checks the signature, both architectures, the version and the menu bar flag.
+Run the **release** workflow manually or use `mise run release:snapshot`
+on macOS to verify packaging without publishing.
+
+GitHub Releases uses the repository's built-in token. After publication,
+stable releases optionally update `Casks/mcptray.rb` in
+`coreaiutils/homebrew-tap`. Set the Actions secret
+`HOMEBREW_TAP_GITHUB_TOKEN` with Contents read/write access to that
+repository to enable the update. A missing token skips this step. An update
+failure leaves the published release available.

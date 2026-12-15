@@ -3,28 +3,46 @@ name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch: # Build and verify only.
 
 permissions:
-  contents: write # create the GitHub release and upload assets
+  contents: read
 
 jobs:
-  goreleaser:
-    # Both darwin and linux builds are pure Go (CGO_ENABLED=0) and cross-compile
-    # cleanly from ubuntu-latest.
-    runs-on: ubuntu-latest
+  release:
+    runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0 # full history + tags for the changelog
-
-      # Provisions the toolchain pinned in mise.toml ([tools] go + goreleaser),
-      # so releases use the same Go and GoReleaser as `mise run release` locally.
+          persist-credentials: false
       - uses: jdx/mise-action@v4
         with:
           cache: true
 
-      - run: mise run release
+      - name: Build and verify release archives
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional PAT with write access to coreaiutils/homebrew-tap (cross-repo cask push).
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || 'v0.0.0' }}
+        run: mise run release:package "$TAG"
+
+      - name: Publish GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: mise run release
+
+      - name: Update Homebrew tap if configured
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG" == *-* ]]; then exit 0; fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::notice::No tap token configured. Skipping the cask update."
+            exit 0
+          fi
+          ruby scripts/update-tap.rb "$TAG" "build/release/$TAG/assets/checksums.txt"

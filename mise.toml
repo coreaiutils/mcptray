@@ -1,6 +1,5 @@
 [tools]
 go = "1.27"
-goreleaser = "2.16.0"
 
 [tasks.build]
 run = "CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o ./bin/mcptray ."
@@ -14,20 +13,21 @@ run = "go vet ./... && go tool mygo vet ."
 [tasks.bundle]
 run = "go tool mygo build -platform linux/amd64,darwin/universal"
 
-[tasks."release:check"]
-description = "Validate .goreleaser.yaml"
-run = "goreleaser check"
+[tasks."release:package"]
+description = "Build and verify the universal macOS app and Linux binaries for a tag"
+run = "bash scripts/package-release.sh"
 
 [tasks."release:snapshot"]
-description = "Build a local snapshot release (all targets, no publish) to verify the pipeline"
-run = "goreleaser release --snapshot --clean"
+description = "Test packaging locally without publishing"
+run = "mise run release:package v0.0.0"
 
 [tasks.release]
-description = "Publish to GitHub and optionally update the Homebrew tap"
+description = "Publish verified archives for an existing GitHub tag (TAG=vX.Y.Z)"
 run = '''
-if [ -z "${HOMEBREW_TAP_GITHUB_TOKEN:-}" ]; then
-  echo "Skipping Homebrew publication because no tap token is configured."
-  set -- --skip=homebrew "$@"
-fi
-exec goreleaser release --clean "$@"
+set -eu
+tag=${TAG:?set TAG to the packaged release tag}
+cd "build/release/$tag/assets"
+shasum -a 256 -c checksums.txt
+gh release create "$tag" --repo coreaiutils/mcptray --verify-tag --generate-notes \
+  --title "mcptray $tag" checksums.txt mcptray_*.tar.gz
 '''
