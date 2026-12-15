@@ -25,31 +25,61 @@ const (
 	typeMeta    float32 = 11
 )
 
-// Strictly 5 color tokens. Zero gradients.
+// Strictly 5 color tokens per theme mode. Zero gradients.
+type palette struct {
+	canvas  mui.Color // background canvas & inverted pill text
+	surface mui.Color // card & neutral pill fill
+	ink     mui.Color // primary text & high-contrast alert pill
+	muted   mui.Color // secondary text, metadata, subtle chrome
+	accent  mui.Color // primary action, active tab, focus ring
+}
+
 var (
-	colCanvas  = mui.Hex("#FFFFFF") // background canvas & inverted pill text
-	colSurface = mui.Hex("#F3F4F6") // card & neutral pill fill
-	colInk     = mui.Hex("#111827") // primary text & high-contrast alert pill
-	colMuted   = mui.Hex("#6B7280") // secondary text, metadata, subtle chrome
-	colAccent  = mui.Hex("#2563EB") // primary action, active tab, focus ring
+	lightPalette = palette{
+		canvas:  mui.Hex("#FFFFFF"),
+		surface: mui.Hex("#F3F4F6"),
+		ink:     mui.Hex("#111827"),
+		muted:   mui.Hex("#6B7280"),
+		accent:  mui.Hex("#2563EB"),
+	}
+	darkPalette = palette{
+		canvas:  mui.Hex("#18181B"),
+		surface: mui.Hex("#222226"),
+		ink:     mui.Hex("#F4F4F5"),
+		muted:   mui.Hex("#A1A1AA"),
+		accent:  mui.Hex("#3B82F6"),
+	}
 )
+
+func paletteFor(c *mui.Context) palette {
+	if c != nil && c.Theme() != nil && c.Theme().Dark {
+		return darkPalette
+	}
+	return lightPalette
+}
 
 // pillTone classifies semantic emphasis using only the 5 color tokens.
 type pillTone int
 
 const (
-	pillNeutral pillTone = iota // colSurface bg + colMuted text
-	pillAccent                  // colAccent bg + colCanvas text (active/healthy emphasis)
-	pillAlert                   // colInk bg + colCanvas text (high-contrast error/expired)
+	pillNeutral pillTone = iota // canvas bg + muted text
+	pillAccent                  // accent bg + high-contrast white text
+	pillAlert                   // ink bg + canvas text (high-contrast error/expired)
 )
 
 func statusPill(c *mui.Context, label string, tone pillTone) {
-	bg, fg := colCanvas, colMuted
+	pal := paletteFor(c)
+	bg, fg := pal.canvas, pal.muted
 	switch tone {
 	case pillAccent:
-		bg, fg = colAccent, colCanvas
+		bg = pal.accent
+		if c != nil && c.Theme() != nil && c.Theme().Dark {
+			fg = pal.ink
+		} else {
+			fg = pal.canvas
+		}
 	case pillAlert:
-		bg, fg = colInk, colCanvas
+		bg, fg = pal.ink, pal.canvas
 	}
 	el := mui.Row(c).
 		Background(bg).
@@ -57,7 +87,7 @@ func statusPill(c *mui.Context, label string, tone pillTone) {
 		Padding(space1/2, space2).
 		AlignItems(mui.Center)
 	if tone == pillNeutral {
-		el.Border(1, colSurface)
+		el.Border(1, pal.surface)
 	}
 	el.Children(func() {
 		txt := mui.Text(c, label).FontSize(typeMeta).TextColor(fg)

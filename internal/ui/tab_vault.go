@@ -19,9 +19,10 @@ func secretStatusTone(status string) pillTone {
 }
 
 func (p *Panel) renderVaultTab(c *mui.Context) {
+	pal := paletteFor(c)
 	mui.Column(c).Padding(space1).Gap(space3).Children(func() {
 		if p.snap.OpqErr != "" {
-			mui.Text(c, p.snap.OpqErr).FontSize(typeBody).Bold().TextColor(colInk)
+			mui.Text(c, p.snap.OpqErr).FontSize(typeBody).Bold().TextColor(pal.ink)
 		}
 
 		active, expired, revoked := 0, 0, 0
@@ -65,10 +66,10 @@ func (p *Panel) renderVaultTab(c *mui.Context) {
 					Padding(space2, space3).
 					Gap(space2).
 					AlignItems(mui.Center).
-					Background(colSurface).
+					Background(pal.surface).
 					Radius(radiusMD).
 					Children(func() {
-						mui.Text(c, sec.Name).Grow(1).FontSize(typeBody).TextColor(colInk)
+						mui.Text(c, sec.Name).Grow(1).FontSize(typeBody).TextColor(pal.ink)
 						statusPill(c, sec.Status, secretStatusTone(sec.Status))
 						if sec.Status == "active" {
 							if mui.Button(c.Key("revoke-"+sec.Name), "Revoke").
@@ -86,8 +87,8 @@ func (p *Panel) renderVaultTab(c *mui.Context) {
 			}
 		})
 
-		mui.Column(c).Padding(space3).Gap(space2).Background(colSurface).Radius(radiusMD).Children(func() {
-			mui.Text(c, "Audit").FontSize(typeHeading).Bold().TextColor(colInk)
+		mui.Column(c).Padding(space3).Gap(space2).Background(pal.surface).Radius(radiusMD).Children(func() {
+			mui.Text(c, "Audit").FontSize(typeHeading).Bold().TextColor(pal.ink)
 			lines := make([]string, 0, len(p.snap.Audit))
 			for _, entry := range p.snap.Audit {
 				target := entry.SecretName

@@ -79,13 +79,14 @@ func (p *Panel) View(c *mui.Context) {
 
 	now := p.now()
 	health := p.snap.Health(now)
+	pal := paletteFor(c)
 
 	// Centered max-width container prevents horizontal sprawl at 1440px while filling 390px cleanly.
-	mui.Column(c).Fill().Background(colCanvas).AlignItems(mui.Center).Children(func() {
+	mui.Column(c).Fill().Background(pal.canvas).AlignItems(mui.Center).Children(func() {
 		mui.Column(c).Fill().MaxWidth(contentMaxWidth).Padding(space4).Gap(space3).Children(func() {
 			// Header
 			mui.Row(c).Gap(space2).AlignItems(mui.Center).Children(func() {
-				mui.Text(c, "mcptray").FontSize(typeTitle).Bold().TextColor(colInk)
+				mui.Text(c, "mcptray").FontSize(typeTitle).Bold().TextColor(pal.ink)
 				statusPill(c, healthLabel(health), healthTone(health))
 				mui.Spacer(c)
 				if mui.Button(c.Key("hdr-refresh"), "Refresh").Label("Refresh all").Clicked() && p.actions.RefreshAll != nil {
@@ -125,7 +126,7 @@ func (p *Panel) View(c *mui.Context) {
 			// Persistent footer: primary Export CTA on Connections tab + Quit
 			mui.Row(c).Gap(space2).AlignItems(mui.Center).Children(func() {
 				if p.snap.LastAction != "" {
-					mui.Text(c, p.snap.LastAction).Grow(1).FontSize(typeMeta).TextColor(colMuted)
+					mui.Text(c, p.snap.LastAction).Grow(1).FontSize(typeMeta).TextColor(pal.muted)
 				} else {
 					mui.Spacer(c)
 				}

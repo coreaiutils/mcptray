@@ -8,25 +8,27 @@ import (
 )
 
 func metricCell(c *mui.Context, key, value, label string) {
+	pal := paletteFor(c)
 	mui.Column(c.Key(key)).Grow(1).Gap(space1).Children(func() {
-		mui.Text(c, value).FontSize(typeHeading).Bold().TextColor(colInk)
-		mui.Text(c, label).FontSize(typeMeta).TextColor(colMuted)
+		mui.Text(c, value).FontSize(typeHeading).Bold().TextColor(pal.ink)
+		mui.Text(c, label).FontSize(typeMeta).TextColor(pal.muted)
 	})
 }
 
 func (p *Panel) renderGatewayTab(c *mui.Context) {
+	pal := paletteFor(c)
 	mui.Column(c).Padding(space1).Gap(space3).Children(func() {
 		if p.snap.McpgwErr != "" {
-			mui.Text(c, p.snap.McpgwErr).FontSize(typeBody).Bold().TextColor(colInk)
+			mui.Text(c, p.snap.McpgwErr).FontSize(typeBody).Bold().TextColor(pal.ink)
 		}
 
-		mui.Column(c).Padding(space3).Gap(space3).Background(colSurface).Radius(radiusMD).Children(func() {
+		mui.Column(c).Padding(space3).Gap(space3).Background(pal.surface).Radius(radiusMD).Children(func() {
 			statusText, tone := "Stopped", pillAlert
 			if p.snap.Daemon.Running {
 				statusText, tone = "Running", pillAccent
 			}
 			mui.Row(c).Gap(space2).AlignItems(mui.Center).Children(func() {
-				mui.Text(c, "Daemon").FontSize(typeHeading).Bold().TextColor(colInk)
+				mui.Text(c, "Daemon").FontSize(typeHeading).Bold().TextColor(pal.ink)
 				statusPill(c, statusText, tone)
 				if p.snap.Daemon.ReadOnlyRunning {
 					statusPill(c, "RO", pillNeutral)
@@ -52,8 +54,8 @@ func (p *Panel) renderGatewayTab(c *mui.Context) {
 			}
 		})
 
-		mui.Column(c).Padding(space3).Gap(space2).Background(colSurface).Radius(radiusMD).Children(func() {
-			mui.Text(c, "daemon.log").FontSize(typeHeading).Bold().TextColor(colInk)
+		mui.Column(c).Padding(space3).Gap(space2).Background(pal.surface).Radius(radiusMD).Children(func() {
+			mui.Text(c, "daemon.log").FontSize(typeHeading).Bold().TextColor(pal.ink)
 			logText := strings.Join(p.snap.DaemonLog, "\n")
 			mui.TextArea(c.Key("gateway-daemon-log"), &logText).
 				ReadOnly(true).

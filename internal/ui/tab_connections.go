@@ -31,14 +31,15 @@ func connStatusTone(eff string) pillTone {
 }
 
 func (p *Panel) renderConnectionsTab(c *mui.Context, now time.Time) {
+	pal := paletteFor(c)
 	// space1 padding keeps 2px+1px focus rings unclipped inside Scroll.
 	mui.Column(c).Padding(space1).Gap(space3).Children(func() {
 		if p.snap.OactlErr != "" {
-			mui.Text(c, p.snap.OactlErr).FontSize(typeBody).Bold().TextColor(colInk)
+			mui.Text(c, p.snap.OactlErr).FontSize(typeBody).Bold().TextColor(pal.ink)
 		}
 
 		if len(p.snap.Connections) == 0 {
-			mui.Text(c, "No connections").FontSize(typeBody).TextColor(colMuted)
+			mui.Text(c, "No connections").FontSize(typeBody).TextColor(pal.muted)
 			return
 		}
 
@@ -51,27 +52,27 @@ func (p *Panel) renderConnectionsTab(c *mui.Context, now time.Time) {
 			mui.Column(c.Key("conn-"+conn.Name)).
 				Padding(space3).
 				Gap(space2).
-				Background(colSurface).
+				Background(pal.surface).
 				Radius(radiusMD).
 				Children(func() {
 					mui.Row(c).Gap(space2).AlignItems(mui.Center).Children(func() {
-						mui.Text(c, conn.Name).FontSize(typeHeading).Bold().TextColor(colInk)
+						mui.Text(c, conn.Name).FontSize(typeHeading).Bold().TextColor(pal.ink)
 						statusPill(c, conn.Kind, pillNeutral)
 						statusPill(c, eff, connStatusTone(eff))
 						mui.Spacer(c)
 						if conn.ExpiresAt != nil && (eff == "active" || eff == "expiring") {
 							rem := conn.ExpiresAt.Sub(now).Round(time.Minute)
-							mui.Text(c, rem.String()).FontSize(typeMeta).TextColor(colMuted)
+							mui.Text(c, rem.String()).FontSize(typeMeta).TextColor(pal.muted)
 						}
 						if conn.ToolCount > 0 {
-							mui.Textf(c, "%d", conn.ToolCount).FontSize(typeMeta).Bold().TextColor(colInk)
+							mui.Textf(c, "%d", conn.ToolCount).FontSize(typeMeta).Bold().TextColor(pal.ink)
 						}
 					})
 
-					mui.Text(c, conn.URL).FontSize(typeMeta).TextColor(colMuted)
+					mui.Text(c, conn.URL).FontSize(typeMeta).TextColor(pal.muted)
 
 					if len(conn.Scopes) > 0 {
-						mui.Text(c, strings.Join(conn.Scopes, " · ")).FontSize(typeMeta).TextColor(colMuted)
+						mui.Text(c, strings.Join(conn.Scopes, " · ")).FontSize(typeMeta).TextColor(pal.muted)
 					}
 
 					mui.Row(c).Gap(space2).Children(func() {
