@@ -188,3 +188,17 @@ func TestRenderLightAndDarkScreenshots(t *testing.T) {
 	writePNG("mcptray-ui-light.png", light)
 	writePNG("mcptray-ui-dark.png", dark)
 }
+
+func TestPanelFollowsSystemAppearance(t *testing.T) {
+	panel := NewPanel(Actions{})
+	tt := mui.NewTester(panel.View, 440, 560)
+	for _, dark := range []bool{false, true, false} {
+		tt.SetDark(dark)
+		tt.Frame()
+		// Sample the panel margin, outside the native controls.
+		pixel := tt.Image().RGBAAt(8, 8)
+		if (pixel.R < 128) != dark || pixel.A != 255 {
+			t.Fatalf("dark=%v: unexpected panel background %v", dark, pixel)
+		}
+	}
+}

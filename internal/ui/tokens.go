@@ -39,7 +39,7 @@ var (
 		canvas:  mui.Hex("#FFFFFF"),
 		surface: mui.Hex("#F3F4F6"),
 		ink:     mui.Hex("#111827"),
-		muted:   mui.Hex("#6B7280"),
+		muted:   mui.Hex("#606875"),
 		accent:  mui.Hex("#2563EB"),
 	}
 	darkPalette = palette{
@@ -47,7 +47,7 @@ var (
 		surface: mui.Hex("#222226"),
 		ink:     mui.Hex("#F4F4F5"),
 		muted:   mui.Hex("#A1A1AA"),
-		accent:  mui.Hex("#3B82F6"),
+		accent:  mui.Hex("#60A5FA"),
 	}
 )
 
@@ -63,7 +63,7 @@ type pillTone int
 
 const (
 	pillNeutral pillTone = iota // canvas bg + muted text
-	pillAccent                  // accent bg + high-contrast white text
+	pillAccent                  // accent bg + contrasting canvas text
 	pillAlert                   // ink bg + canvas text (high-contrast error/expired)
 )
 
@@ -72,12 +72,7 @@ func statusPill(c *mui.Context, label string, tone pillTone) {
 	bg, fg := pal.canvas, pal.muted
 	switch tone {
 	case pillAccent:
-		bg = pal.accent
-		if c != nil && c.Theme() != nil && c.Theme().Dark {
-			fg = pal.ink
-		} else {
-			fg = pal.canvas
-		}
+		bg, fg = pal.accent, pal.canvas
 	case pillAlert:
 		bg, fg = pal.ink, pal.canvas
 	}
