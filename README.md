@@ -1,6 +1,12 @@
 # `mcptray`
 
-Native Linux and macOS system tray / menu bar companion for [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway), and [`opq`](https://github.com/alexrios/opq), built in pure Go (`CGO_ENABLED=0`) using [`github.com/egoist/mygo`](https://github.com/egoist/mygo) Native UI (no WebView, no Electron, no Node/Bun).
+Native Linux and macOS system tray / menu bar companion for [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway), and [`opq`](https://github.com/coreaiutils/opq), built in pure Go (`CGO_ENABLED=0`) using [`github.com/egoist/mygo`](https://github.com/egoist/mygo) Native UI (no WebView, no Electron, no Node/Bun).
+
+## Screenshots
+
+| Connections (`oactl`) | Gateway (`mcpgw`) | Vault (`opq`) |
+| :---: | :---: | :---: |
+| ![Connections tab](docs/screenshots/connections.png) | ![Gateway tab](docs/screenshots/gateway.png) | ![Vault tab](docs/screenshots/vault.png) |
 
 ## Architecture & Data Flow
 
@@ -24,7 +30,7 @@ System Tray / Menu Bar (mygo Native UI, single-instance)
 ## Prerequisites, Configuration & Usage
 
 - **Go 1.27.5+** to build from source.
-- Installed companion CLIs: [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway) (`v5.0`), and [`opq`](https://github.com/alexrios/opq) (`>= 1.5.1`).
+- Installed companion CLIs: [`oactl`](https://github.com/coreaiutils/oactl), [`mcpgw`](https://github.com/coreaiutils/mcp-gateway) (`v5.0`), and [`opq`](https://github.com/coreaiutils/opq) (`>= 1.5.1`).
 - **Binary resolution (GUI launches):** because macOS `.app` bundles and Linux `.desktop` launchers do not inherit shell `PATH`, `mcptray` resolves `oactl`, `mcpgw`, and `opq` from `~/.config/mcptray/config.yaml` (respects `XDG_CONFIG_HOME`), then `PATH`, then `~/.local/share/mise/shims`, `~/.local/bin`, `~/go/bin`, `/opt/homebrew/bin`, and `/usr/local/bin`.
 
 Optional `~/.config/mcptray/config.yaml`:
@@ -34,6 +40,12 @@ binaries:
   oactl: ~/.local/bin/oactl
   mcpgw: ~/.local/bin/mcpgw
   opq: ~/.local/share/mise/shims/opq
+```
+
+Install via Homebrew (macOS `.app` bundle and Linux binary):
+
+```bash
+brew install --cask coreaiutils/tap/mcptray
 ```
 
 Run directly or in standalone window mode (useful on Linux desktops without AppIndicator):
@@ -61,4 +73,4 @@ go tool mygo build -platform linux/amd64,darwin/universal -skip-dmg
 - **Cold-start watchers:** `mygo.WatchFiles` watches `~/.config/oactl`, `~/.local/state/oactl/meta`, and `~/.mcp_gateway` only if those directories exist at startup; restart `mcptray` after first-time `oactl` or `mcpgw` setup.
 - **`oactl status --json` contract note:** `oactl` currently emits `granted_scopes` and omits `tool_count`, so scopes and tool counts remain hidden in the Connections tab until the JSON field names are aligned in code.
 - **Linux tray clicks:** AppIndicator/StatusNotifier on Linux does not deliver primary click coordinates; open the panel via the tray menu (`Open Panel`) or launch with `mcptray --window`.
-- **macOS packaging & runtime:** `mcptray` cross-compiles to `darwin/universal` with `CGO_ENABLED=0` (`build/darwin-universal/mcptray.app`). Native macOS notifications (`UNUserNotificationCenter`) require running from the `.app` bundle (unsigned local bundles may require Gatekeeper approval). Install `opq` natively on macOS (`CGO_ENABLED=1` for Apple Keychain; see [`opq`](https://github.com/alexrios/opq)).
+- **macOS packaging & runtime:** `mcptray` cross-compiles to `darwin/universal` with `CGO_ENABLED=0` (`build/darwin-universal/mcptray.app`). Native macOS notifications (`UNUserNotificationCenter`) require running from the `.app` bundle (unsigned local bundles may require Gatekeeper approval). Install `opq` natively on macOS (`CGO_ENABLED=1` for Apple Keychain; see [`opq`](https://github.com/coreaiutils/opq)).
