@@ -1,0 +1,12 @@
+/bin/
+/build/
+/mcptray
+*.exe
+*.test
+*.out
+coverage.*
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~

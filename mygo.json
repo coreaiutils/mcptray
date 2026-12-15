@@ -1,0 +1,10 @@
+{
+  "name": "mcptray",
+  "identifier": "dev.alexrios.mcptray",
+  "out": "build",
+  "macos": {
+    "infoPlist": {
+      "LSUIElement": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[tools]
+go = "1.27"
+
+[tasks.build]
+run = "CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o ./bin/mcptray ."
+
+[tasks.test]
+run = "go test -race -count=1 ./..."
+
+[tasks.vet]
+run = "go vet ./... && go tool mygo vet ."
+
+[tasks.bundle]
+run = "go tool mygo build -platform linux/amd64,darwin/universal"
