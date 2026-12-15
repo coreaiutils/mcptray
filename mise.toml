@@ -23,5 +23,11 @@ description = "Build a local snapshot release (all targets, no publish) to verif
 run = "goreleaser release --snapshot --clean"
 
 [tasks.release]
-description = "Cut a release with GoReleaser (needs GITHUB_TOKEN + HOMEBREW_TAP_GITHUB_TOKEN)"
-run = "goreleaser release --clean"
+description = "Publish to GitHub and optionally update the Homebrew tap"
+run = '''
+if [ -z "${HOMEBREW_TAP_GITHUB_TOKEN:-}" ]; then
+  echo "Skipping Homebrew publication because no tap token is configured."
+  set -- --skip=homebrew "$@"
+fi
+exec goreleaser release --clean "$@"
+'''
