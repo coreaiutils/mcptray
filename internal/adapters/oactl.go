@@ -95,16 +95,14 @@ func (c *OactlClient) Doctor(ctx context.Context) (*DoctorReport, error) {
 		return nil, err
 	}
 	out, _, err := c.Runner.Run(ctx, execenv.ReadTimeout, bin, "doctor", "--json")
-	if len(out) > 0 {
-		var rep DoctorReport
-		if jsonErr := json.Unmarshal(out, &rep); jsonErr == nil {
-			return &rep, nil
-		}
+	var report *DoctorReport
+	if json.Unmarshal(out, &report) != nil || report == nil {
+		return nil, fmt.Errorf("invalid oactl doctor report")
 	}
-	if err != nil {
+	if err != nil && report.OK {
 		return nil, err
 	}
-	return &DoctorReport{OK: true}, nil
+	return report, nil
 }
 
 // Login runs interactive `oactl login <name>` (cancellable via ctx, 5m timeout).
@@ -144,15 +142,5 @@ func (c *OactlClient) SchemaRefresh(ctx context.Context, name string) error {
 		return err
 	}
 	_, _, err = c.Runner.Run(ctx, execenv.ActionTimeout, bin, "schema", "refresh", name)
-	return err
-}
-
-// ExportMCPGW merges connections into mcpgw's gateway_manifest.yaml via `oactl export mcpgw --write`.
-func (c *OactlClient) ExportMCPGW(ctx context.Context) error {
-	bin, err := c.bin()
-	if err != nil {
-		return err
-	}
-	_, _, err = c.Runner.Run(ctx, execenv.ActionTimeout, bin, "export", "mcpgw", "--write")
 	return err
 }

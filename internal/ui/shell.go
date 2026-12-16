@@ -111,6 +111,13 @@ func (p *Panel) View(c *mui.Context) {
 
 			// Scrollable screen body
 			mui.Scroll(c.Key("tab-scroll")).Grow(1).Children(func() {
+				if len(p.snap.DoctorIssues) > 0 {
+					mui.Column(c).Gap(space1).Padding(space2).Children(func() {
+						for _, issue := range p.snap.DoctorIssues {
+							mui.Text(c, issue).FontSize(typeMeta).TextColor(pal.ink)
+						}
+					})
+				}
 				switch p.activeTab {
 				case 0:
 					p.renderConnectionsTab(c, now)

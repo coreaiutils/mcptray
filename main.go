@@ -113,7 +113,7 @@ func newController(windowMode bool) *controller {
 				if err := c.oactl.ExportMCPGW(c.ctx); err != nil {
 					c.store.SetLastAction(fmt.Sprintf("Export failed: %v", err))
 				} else {
-					c.store.SetLastAction("Exported connections to mcpgw.")
+					c.store.SetLastAction("Export complete.")
 				}
 				_ = c.store.RefreshGateway(c.ctx)
 			}()

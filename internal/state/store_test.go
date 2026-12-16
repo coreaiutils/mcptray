@@ -56,7 +56,7 @@ func (s *stubMcpgw) Stats(context.Context) (*adapters.GatewayStats, error) {
 	return &adapters.GatewayStats{TotalCalls: 10, TokensSavedPct: 92.5}, nil
 }
 func (s *stubMcpgw) Doctor(context.Context) (*adapters.GatewayDoctor, error) {
-	return &adapters.GatewayDoctor{Healthy: true, Servers: 4}, nil
+	return &adapters.GatewayDoctor{Healthy: true, ManifestValid: true, Servers: 4}, nil
 }
 func (s *stubMcpgw) TailLog(int) ([]string, error) { return []string{"ok"}, nil }
 

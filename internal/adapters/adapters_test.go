@@ -142,13 +142,19 @@ EOF
   doctor)
     echo '{"ok":true,"checks":[{"name":"opq_version","status":"ok","message":"1.5.1"}]}'
     ;;
-  export|refresh|logout|login|schema)
+  export)
+    test "$2 $3 $4 $5 $6" = "mcpgw --stdout --read-only --command $0" || exit 1
+    echo 'version: "5.0"
+upstream_servers:
+  cloudflare: {command: oactl, args: [serve, cloudflare, --read-only]}'
+    ;;
+  refresh|logout|login|schema)
     exit 0
     ;;
 esac
 `)
 
-	res := &execenv.Resolver{Overrides: execenv.BinaryOverrides{Oactl: oactlBin}}
+	res := &execenv.Resolver{HomeDir: tmp, Overrides: execenv.BinaryOverrides{Oactl: oactlBin}}
 	client := &OactlClient{Resolver: res, Runner: &execenv.ExecRunner{Resolver: res}}
 	ctx := context.Background()
 

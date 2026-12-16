@@ -49,7 +49,7 @@ func (p *Panel) renderConnectionsTab(c *mui.Context, now time.Time) {
 			loggingIn := p.snap.ActiveLogins[conn.Name]
 			needsAuth := connNeedsAuth(eff)
 
-			mui.Column(c.Key("conn-"+conn.Name)).
+			mui.Column(c.Key("conn-" + conn.Name)).
 				Padding(space3).
 				Gap(space2).
 				Background(pal.surface).
@@ -81,7 +81,7 @@ func (p *Panel) renderConnectionsTab(c *mui.Context, now time.Time) {
 								Label("Cancel login for "+conn.Name).Clicked() && p.actions.CancelLogin != nil {
 								p.actions.CancelLogin(conn.Name)
 							}
-						} else if conn.AuthType != "" && conn.AuthType != "none" {
+						} else if conn.AuthType == "oauth2" {
 							// Only highlight Login as primary CTA when auth actually needs attention.
 							var loginBtn mui.Element
 							if needsAuth {
@@ -106,6 +106,9 @@ func (p *Panel) renderConnectionsTab(c *mui.Context, now time.Time) {
 									func() { p.actions.Logout(name) },
 								)
 							}
+						}
+						if conn.AuthType != "" && conn.AuthType != "none" && conn.AuthType != "oauth2" {
+							mui.Text(c, conn.AuthType+" · Managed via CLI").FontSize(typeMeta).TextColor(pal.muted)
 						}
 						if mui.Button(c.Key("schema-"+conn.Name), "Schema").
 							Label("Refresh schema for "+conn.Name).Clicked() && p.actions.SchemaRefresh != nil {

@@ -23,7 +23,7 @@ System Tray / Menu Bar (mygo Native UI, single-instance)
 
 ## Features
 
-- **Connections (`oactl`):** status pills (`active`, `expiring`, `expired`, `revoked`, `missing`), live in-memory TTL countdown, cancellable `Login`, `Refresh`, confirmed `Logout`, `Schema` refresh, and persistent `Export -> mcpgw`.
+- **Connections (`oactl`):** status pills (`active`, `expiring`, `expired`, `revoked`, `missing`), live in-memory TTL countdown, OAuth-only `Login`, token `Refresh` and confirmed `Logout`, plus `Schema` refresh. `Export -> mcpgw` adds missing connections in read-only mode and preserves existing server entries. Doctor displays warnings and failed checks above the active tab.
 - **Gateway (`mcpgw`):** live UDS liveness probe (`~/.mcp_gateway/daemon.sock` and read-only `daemon.ro.sock`), server count, call count, token savings percentage, P50/P95 latencies, doctor health, and keyboard-scrollable `daemon.log` tail.
 - **Vault (`opq`):** loaded on demand when opening the Vault tab or clicking `Refresh` while on Vault; displays secret status counts, confirmed `Revoke` and `Prune`, and keyboard-scrollable JSON Lines (JSONL) `Audit` tail. Never invokes `opq get`.
 - **Native OS Notifications:** deduplicated alerts from `oactl` state when an OAuth token is expiring (`<= 10m`) or requires re-authentication (`expired`, `revoked`, `reauth_required`); clicking opens the panel and triggers `oactl login` on re-authentication alerts.

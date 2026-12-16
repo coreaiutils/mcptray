@@ -68,16 +68,18 @@ type Snapshot struct {
 	Secrets       []adapters.SecretEntry
 	Audit         []adapters.AuditEntry
 	OpqErr        string
+	DoctorIssues  []string
+	DoctorFailed  bool
 	LastAction    string
 	UpdatedAt     time.Time
 }
 
 // Health computes the aggregate tray health purely from the cached snapshot.
 func (s Snapshot) Health(now time.Time) HealthLevel {
-	if s.OactlErr != "" || s.McpgwErr != "" {
+	if s.DoctorFailed || s.OactlErr != "" || s.McpgwErr != "" {
 		return HealthError
 	}
-	attention := !s.Daemon.Running
+	attention := len(s.DoctorIssues) > 0 || !s.Daemon.Running
 	for _, c := range s.Connections {
 		switch EffectiveTokenState(c, now) {
 		case "expired", "revoked", "reauth_required":
@@ -133,6 +135,7 @@ func (s *Store) Snapshot() Snapshot {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	cp := s.snap
+	cp.DoctorIssues = slices.Clone(s.snap.DoctorIssues)
 	cp.Connections = slices.Clone(s.snap.Connections)
 	cp.DaemonLog = slices.Clone(s.snap.DaemonLog)
 	cp.Secrets = slices.Clone(s.snap.Secrets)
@@ -263,33 +266,59 @@ func (s *Store) RefreshAll(ctx context.Context, includeVault bool) {
 
 // RunDoctor runs both `oactl doctor --json` and `mcpgw doctor --json`.
 func (s *Store) RunDoctor(ctx context.Context) {
+	s.SetLastAction("Checking...")
 	var oDoc *adapters.DoctorReport
 	var mDoc *adapters.GatewayDoctor
+	var oErr, mErr error
 	var wg sync.WaitGroup
 	if s.oactl != nil {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			oDoc, _ = s.oactl.Doctor(ctx)
-		}()
+		wg.Go(func() { oDoc, oErr = s.oactl.Doctor(ctx) })
 	}
 	if s.mcpgw != nil {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			mDoc, _ = s.mcpgw.Doctor(ctx)
-		}()
+		wg.Go(func() { mDoc, mErr = s.mcpgw.Doctor(ctx) })
 	}
 	wg.Wait()
 
-	s.mu.Lock()
+	var issues []string
+	failed := false
 	if oDoc != nil {
-		s.snap.OactlDoctor = oDoc
+		failed = !oDoc.OK
+		for _, check := range oDoc.Checks {
+			if check.Status == "ok" {
+				continue
+			}
+			failed = failed || check.Status != "warn"
+			issues = append(issues, fmt.Sprintf("oactl [%s] %s · %s", check.Status, check.Name, check.Message))
+		}
 	}
-	if mDoc != nil {
-		s.snap.GatewayDoctor = mDoc
+	if oErr != nil || oDoc == nil || (!oDoc.OK && len(issues) == 0) {
+		failed = true
+		issues = append(issues, "oactl check failed. Run oactl doctor for details.")
 	}
-	s.snap.LastAction = "Doctor check completed."
+	switch {
+	case mErr != nil || mDoc == nil:
+		issues = append(issues, "mcpgw check failed. Run mcpgw doctor for details.")
+		failed = true
+	case !mDoc.ManifestValid:
+		issues = append(issues, "mcpgw reported an invalid manifest.")
+		failed = true
+	case !mDoc.Healthy:
+		issues = append(issues, "mcpgw reported an unhealthy gateway.")
+		failed = true
+	}
+	s.mu.Lock()
+	s.snap.OactlDoctor = oDoc
+	s.snap.GatewayDoctor = mDoc
+	s.snap.DoctorIssues = issues
+	s.snap.DoctorFailed = failed
+	switch {
+	case failed:
+		s.snap.LastAction = "Doctor failed"
+	case len(issues) > 0:
+		s.snap.LastAction = "Doctor warnings"
+	default:
+		s.snap.LastAction = "Doctor passed"
+	}
 	s.snap.UpdatedAt = s.now()
 	s.mu.Unlock()
 	s.notifyChange()

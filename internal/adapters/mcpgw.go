@@ -117,16 +117,14 @@ func (c *McpgwClient) Doctor(ctx context.Context) (*GatewayDoctor, error) {
 		return nil, err
 	}
 	out, _, err := c.Runner.Run(ctx, execenv.ReadTimeout, bin, "doctor", "--json")
-	if len(out) > 0 {
-		var doc GatewayDoctor
-		if jsonErr := json.Unmarshal(out, &doc); jsonErr == nil {
-			return &doc, nil
-		}
+	var report *GatewayDoctor
+	if json.Unmarshal(out, &report) != nil || report == nil {
+		return nil, fmt.Errorf("invalid mcpgw doctor report")
 	}
-	if err != nil {
+	if err != nil && report.Healthy {
 		return nil, err
 	}
-	return &GatewayDoctor{}, nil
+	return report, nil
 }
 
 // TailLog returns up to maxLines trailing lines from ~/.mcp_gateway/daemon.log.
